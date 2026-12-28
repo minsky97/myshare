@@ -54,8 +54,15 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 #watch{left:50%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(0,0,0,.42)!important;backdrop-filter:blur(6px)}#watch svg{width:30px;height:30px;margin-left:5px;fill:currentColor;stroke-width:2}#watch:hover{background:rgba(0,0,0,.6)!important}
 #film button:focus:not(:focus-visible){outline:none}#film button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#film{transition:none}}
-.note button{font-size:14px;min-height:38px;padding:0 14px;margin-left:8px;border-width:1px}
-@media(max-width:760px){.top>div{grid-template-columns:1fr 128px;min-height:190px;gap:8px;padding:20px 18px 0}.top .hero{height:170px}.brand{gap:11px;margin-bottom:14px}.brand img{height:42px}.brand span{font-size:20px}.lead{font-size:16px;padding-bottom:20px}main{padding:24px 16px 36px}.game--big{padding:16px}.game--big .rooms{grid-template-columns:repeat(3,1fr);gap:10px}.game--big .rooms li{font-size:13px}.game--big h3{font-size:24px}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 17px;border:0;border-radius:999px;background:linear-gradient(120deg,#eef7fd,#d9ecf8);font-size:15px;font-weight:600}.tools button:hover{background:linear-gradient(120deg,#e0f1fb,#c3e1f4)}
+.tools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tip{position:relative}.tip[hidden]{display:none}.tip span{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:var(--navy);color:#fff;font-size:14px;line-height:1.45;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none;z-index:2}
+.tip span::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--navy)}.tip:hover span,.tip:focus-within span{opacity:1;visibility:visible}
+#ask{width:min(420px,calc(100% - 32px));padding:26px;border:0;border-radius:20px;color:var(--navy);background:linear-gradient(150deg,#fbfdff,#dff0fb);box-shadow:0 20px 60px rgba(0,30,60,.34)}#ask::backdrop{background:rgba(0,47,84,.4)}
+#ask h2{font:800 21px/1.35 var(--head)}#ask p{margin:10px 0 20px}#ask div{display:flex;justify-content:flex-end;gap:8px}#ask button{border:0;background:rgba(255,255,255,.8)}#ask #wipe{background:var(--k-blue);color:#fff}#ask #wipe:hover{background:var(--ocean)}
+#told{margin-top:10px;min-height:1.6em;color:var(--k-blue);font-size:15px;font-weight:600}
+@media(max-width:760px){.tip span{left:0;transform:none}.tip span::after{left:34px}.top>div{grid-template-columns:1fr 128px;min-height:190px;gap:8px;padding:20px 18px 0}.top .hero{height:170px}.brand{gap:11px;margin-bottom:14px}.brand img{height:42px}.brand span{font-size:20px}.lead{font-size:16px;padding-bottom:20px}main{padding:24px 16px 36px}.game--big{padding:16px}.game--big .rooms{grid-template-columns:repeat(3,1fr);gap:10px}.game--big .rooms li{font-size:13px}.game--big h3{font-size:24px}}
 </style>
 </head>
 <body>
@@ -75,7 +82,14 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
     <li><b>문제 풀기</b>소품을 누르면 문제가 나와요.</li>
     <li><b>막혔을 때</b>‘길잡이’를 눌러요. 점수는 깎이지 않아요.</li>
   </ul>
-  <p class="note">점수와 하던 게임은 지금 쓰는 기기의 브라우저에만 저장돼요. 소리가 나오니 이어폰을 준비하면 좋아요. <button id="again">오프닝 다시 보기</button></p>
+  <p class="note">점수와 하던 게임은 지금 쓰는 기기의 브라우저에만 저장돼요. 소리가 나오니 이어폰을 준비하면 좋아요.</p>
+  <div class="tools">
+    <button id="again"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>오프닝 다시 보기</button>
+    <span class="tip" id="saveBox" hidden><button id="save" aria-describedby="saveTip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg>내 기기로 다운로드</button><span id="saveTip" role="tooltip">내 기기에서 html형태로 열 수 있습니다.</span></span>
+    <button id="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.800-4M6 2.800V6.200h3.400"/></svg>정보 초기화</button>
+  </div>
+  <p id="told" role="status"></p>
+  <dialog id="ask" aria-labelledby="askT"><h2 id="askT">게임 기록을 초기화할까요?</h2><p>이 기기에 저장된 최고 점수와 하던 게임이 모두 지워지고, 되돌릴 수 없어요.</p><div><button id="keep" autofocus>취소</button><button id="wipe">초기화</button></div></dialog>
 </main>
 <div id="play" hidden><div><p id="wait" role="status">방울이가 문을 여는 중이에요…</p><button id="back">메인 화면으로</button></div></div>
 <script>
@@ -165,6 +179,17 @@ var INLINE_GAMES = PAGES.map(function (p) {
     if (e.data === "bigmath:ready") { $("play").className = "on"; f.focus(); }
   });
   draw();
+
+  /* 내 기기로 다운로드: 파일 하나로 묶은 공유본을 인터넷 주소로 열었을 때만 보인다 (받은 파일로 열면 이미 내 기기에 있다) */
+  $("saveBox").hidden = !(INLINE && /^https?:$/.test(location.protocol));
+  $("save").onclick = () => { const a = document.createElement("a"); a.href = location.pathname; a.download = "방울이의_인재개발원_탈출.html"; document.body.appendChild(a); a.click(); a.remove(); };
+  /* 정보 초기화: 이 게임의 점수, 하던 게임, 가방 접기만 지운다 */
+  $("reset").onclick = () => { $("told").textContent = ""; $("ask").showModal(); };
+  $("keep").onclick = () => $("ask").close();
+  $("wipe").onclick = () => {
+    let ok = true; try { GAMES.forEach(g => { localStorage.removeItem(g.key); localStorage.removeItem(g.key + ".play"); }); localStorage.removeItem("bigmath.bag"); } catch (e) { ok = false; }
+    $("ask").close(); draw(); $("told").textContent = ok ? "게임 기록을 초기화했어요." : "이 브라우저에서는 기록을 지울 수 없어요.";
+  };
 
   /* 오프닝: 창을 열 때 한 번 보여 준다. 브라우저가 소리 나는 자동 재생을 막으면 '오프닝 보기' 단추를 띄운다. */
   const film = $("film"), movie = $("movie"), rest = [document.querySelector("header"), document.querySelector("main")]; let back = null, timer = 0;
