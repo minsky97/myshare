@@ -49,6 +49,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 /* 오프닝 영상: 메인 화면을 덮고, 끝나거나 건너뛰면 서서히 사라진다 */
 #film{position:fixed;inset:0;z-index:9;background:#000;transition:opacity .7s}#film[hidden]{display:none}#film.off{opacity:0;pointer-events:none}
 #film video{display:block;width:100%;height:100%;object-fit:contain}
+@media(orientation:portrait){#film video{object-fit:cover}}
 #film button{position:absolute;border:0;background:none;color:#fff;padding:0;display:flex;align-items:center;justify-content:center}#film button[hidden]{display:none}#film svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #skip{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:44px;padding:0 10px!important;gap:5px;font-size:15px;font-weight:500;opacity:.85;text-shadow:0 0 8px rgba(0,0,0,.75)}#skip svg{width:15px;height:15px;stroke-width:2;filter:drop-shadow(0 0 4px rgba(0,0,0,.7))}#skip:hover{opacity:1}
 #watch{left:50%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(0,0,0,.42)!important;backdrop-filter:blur(6px)}#watch svg{width:30px;height:30px;margin-left:5px;fill:currentColor;stroke-width:2}#watch:hover{background:rgba(0,0,0,.6)!important}
@@ -198,10 +199,18 @@ var INLINE_GAMES = PAGES.map(function (p) {
     if (movie.src) return; const d = window.INLINE_OPENING; if (!d) { movie.src = "engine/img/opening.mp4"; return; }
     const b = atob(d), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); movie.src = URL.createObjectURL(new Blob([a], { type: "video/mp4" }));
   }
+  /* 세로로 든 휴대폰: 영상을 화면에 꽉 차게 자르고, 자르는 자리가 방울이를 따라간다. AIM = 1초마다 화면 가운데에 둘 가로 위치(0 왼쪽 끝, 1 오른쪽 끝) */
+  const AIM = [.519, .505, .486, .467, .459, .457, .451, .437, .418, .413, .424, .437, .498, .51, .523, .522, .517, .515, .507, .5];
+  function frame() {
+    const t = Math.min(movie.currentTime, AIM.length - 1), i = Math.floor(t), f = t - i, a = k => AIM[Math.max(0, Math.min(AIM.length - 1, k))], [p, q, r, s] = [a(i - 1), a(i), a(i + 1), a(i + 2)];
+    const c = q + f * (r - p + f * (2 * p - 5 * q + 4 * r - s + f * (3 * (q - r) + s - p))) / 2, w = film.clientWidth / (film.clientHeight * 16 / 9);   // w = 보이는 폭의 비율
+    movie.style.objectPosition = w < 1 ? Math.max(0, Math.min(100, (c - w / 2) / (1 - w) * 100)).toFixed(3) + "% 50%" : "";
+    if (!film.hidden) requestAnimationFrame(frame);
+  }
   function play() { $("watch").hidden = true; movie.play().catch(() => { if (!film.hidden && !film.classList.contains("off")) { $("watch").hidden = false; $("watch").focus(); } }); }
   function show(auto) {
     clearTimeout(timer); back = auto ? null : document.activeElement; source(); movie.volume = .75; if (movie.currentTime) movie.currentTime = 0;
-    film.hidden = false; film.className = ""; bar("#000000"); rest.forEach(e => { e.inert = true; }); document.body.style.overflow = "hidden"; $("skip").focus();
+    if (film.hidden) requestAnimationFrame(frame); film.hidden = false; film.className = ""; bar("#000000"); rest.forEach(e => { e.inert = true; }); document.body.style.overflow = "hidden"; $("skip").focus();
     if (auto && matchMedia("(prefers-reduced-motion:reduce)").matches) $("watch").hidden = false; else play();
   }
   function hide() {
