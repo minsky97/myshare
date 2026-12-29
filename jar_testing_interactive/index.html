@@ -189,7 +189,7 @@ figcaption{font-size:14px;color:var(--ink2);padding-top:6px}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks #toPump{grid-column:1/-1}.picks button{padding:8px 10px}
 #lab3d .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#d5e0e5;background:rgba(8,13,17,.78);padding:4px 10px;border-radius:6px;pointer-events:none}
 /* 강의: PPT 슬라이드의 색과 도해 */
-#lec .lecbar{margin-bottom:12px;flex-wrap:nowrap}#lecN{white-space:nowrap}
+#lec .lecbar{margin-bottom:12px;flex-wrap:nowrap}#lecN,#lecHome{white-space:nowrap}
 .slide{min-height:calc(var(--stage) - 90px);display:flex;flex-direction:column;justify-content:space-between;--ink:#06264a;--ink2:#47525f;--line:#b5c3d3;background:#f5f7fb;color:#06264a;border-radius:12px;overflow:hidden;position:relative;padding:26px clamp(16px,3.4vw,44px) 0}
 .slide::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,#06264a,#0067b9 45%,#29b4ea 75%,#cfe3f3)}
 .slide header{margin-bottom:18px}.slide header small,.slide .over small{font-weight:700;font-size:14px;color:#0060ad}
@@ -294,7 +294,7 @@ dialog::backdrop{background:rgba(4,8,11,.72)}
 @media(max-width:1000px){.labgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"box" "ctl" "note"}.labgrid.read{grid-template-areas:"box" "ctl" "res" "note"}#pRead{display:grid;gap:12px}#pRead[hidden]{display:none}.dash{grid-template-columns:1fr}}
 @media(max-width:760px){
   :root{--stage:calc(100vh - 120px)}#intro>img{flex:none;height:220px}#bar .ttl b{display:block}.slide.photo>img{flex:none;min-height:0}
-  #lec .lecbar{flex-wrap:wrap}#lecDots{min-width:180px}
+  #lec .lecbar{flex-wrap:wrap;gap:10px 8px}#lecDots{min-width:180px}#lecHome{margin-right:auto}#lecN,#lecDots{order:1}
   #misOk{width:100%}#bar .ctl{gap:6px}#bar .ctl>*{white-space:nowrap;padding:2px 8px;font-size:13px}#bMis b{font-size:14px!important}
   .c3,.c4,.shot{grid-template-columns:1fr}.c4{grid-template-columns:1fr 1fr}.shot{gap:16px}.ics.four{grid-template-columns:1fr 1fr}.ics.four h3{font-size:15px}
   .zeta li{font-size:12px;word-break:keep-all}.zeta li span{font-size:10.5px}.slide footer{grid-template-columns:1fr}
@@ -342,7 +342,7 @@ dialog::backdrop{background:rgba(4,8,11,.72)}
 </section>
 
 <section id="lec" hidden>
-  <div class="lecbar"><span class="num muted" id="lecN"></span><ol id="lecDots" aria-hidden="true"></ol>
+  <div class="lecbar"><button id="lecHome" data-go="intro">메인 화면으로</button><span class="num muted" id="lecN"></span><ol id="lecDots" aria-hidden="true"></ol>
     <button id="lecPrev">이전</button><button class="main" id="lecNext">다음</button></div>
 
   <article class="slide"><header><small>1 응집의 원리</small><h2>응집제는 적어도, 많아도 물이 흐립니다</h2></header>
