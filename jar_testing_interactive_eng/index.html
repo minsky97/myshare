@@ -284,6 +284,26 @@ dialog{width:min(1300px,94vw);background:#111a20;color:var(--ink);border:1px sol
 #toasts b{display:block;font-size:14px;color:#8cc8f2}
 #toasts .good{border-color:#3fb87c}#toasts .good b{color:#7fd6a4}#toasts .bad{border-color:#ff7a68}#toasts .bad b{color:#ffb4a8}
 @keyframes pop{from{transform:translateY(10px);opacity:0}}
+
+.rpmBox{position:relative}#cue i{position:absolute;pointer-events:none}
+#cue .ring{top:-3px;width:38px;height:38px;margin-left:-19px;border-radius:50%;border:4px solid #ff5a48;box-shadow:0 0 0 0 rgba(255,90,72,.75);animation:ring 1s infinite}
+#cue .way{top:11px;height:10px;background:repeating-linear-gradient(115deg,#ff5a48 0 9px,#ffd0c9 9px 15px);background-size:200% 100%;border-radius:4px 0 0 4px;animation:way .7s linear infinite}
+#cue .way::after{content:"";position:absolute;right:-20px;top:-9px;border:14px solid transparent;border-left:20px solid #ff5a48;border-right:0}
+#cue .way.left{transform:scaleX(-1)}
+#cue .stem{top:34px;height:30px;width:3px;margin-left:-1.5px;background:#ff5a48}
+#cue .say{position:absolute;z-index:6;top:62px;white-space:nowrap;background:#c8372b;color:#fff;font-size:17px;line-height:1.35;padding:9px 16px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;animation:say 1s infinite}
+#cue.ok .ring{border-color:#3fc489;box-shadow:none;animation:none}#cue.ok .way{display:none}#cue.ok .stem{background:#23875b}#cue.ok .say{background:#1d7a51;animation:none}
+#cue.bare .say,#cue.bare .stem,#cue.bare .way{display:none}
+#zones i.aim{border-color:#ff5a48!important;color:#fff;font-weight:700;animation:say 1s infinite}button.aim{animation:ring 1s infinite;border-color:#ff5a48!important}
+#lab{position:relative}#tip8{position:absolute;z-index:7;background:#c8372b;color:#fff;font-size:17px;line-height:1.35;padding:9px 16px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;white-space:nowrap;animation:say 1s infinite}
+#tip8::before{content:"";position:absolute;left:var(--tx,24px);margin-left:-9px;top:-10px;border:9px solid transparent;border-bottom:11px solid #c8372b;border-top:0}#tip8.up::before{top:auto;bottom:-10px;border:9px solid transparent;border-top:11px solid #c8372b;border-bottom:0}
+@media(max-width:760px){#doses .sel{padding-left:0;padding-right:0;min-width:0;font-size:12.5px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}}
+#tip8.flow{position:static;display:block;white-space:normal;margin-bottom:10px}#tip8.flow::before{display:none}#tip8[hidden]{display:none}
+@keyframes ring{50%{box-shadow:0 0 0 12px rgba(255,90,72,.12);opacity:.72}100%{box-shadow:0 0 0 16px rgba(255,90,72,0)}}
+@keyframes way{to{background-position:-32px 0}}
+@keyframes say{50%{opacity:.62}}
+@media(max-width:1000px){#cue .stem{display:none}#cue .say{position:relative;top:0;left:0!important;display:block;white-space:normal;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#cue *,#zones i.aim,button.aim,#tip8{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#toasts div{animation:none}}
 @media(max-width:760px){.modes{grid-template-columns:1fr}}
 dialog::backdrop{background:rgba(4,8,11,.72)}
@@ -451,7 +471,7 @@ dialog::backdrop{background:rgba(4,8,11,.72)}
   <dialog id="big"><div class="mon" style="border:0;padding:0"><header><h3 id="bigT"></h3><span id="bigK"></span><button id="bigX">Close</button></header><div class="cv" style="height:min(62vh,560px)"><canvas id="m_big"></canvas></div></div></dialog>
 </section>
 
-<section id="lab" class="stack" hidden>
+<section id="lab" class="stack" hidden><b id="tip8" aria-hidden="true" hidden></b>
   <div class="labhead"><div><h2 id="labT" aria-live="polite"></h2><p id="labS" class="muted"></p></div><button id="quit">Quit to control room</button></div>
   <div class="labgrid wide"><div class="lightbox">
     <div id="lab3d"><div class="vbtn"><button data-v="front">Front</button><button data-v="top">Top</button><button data-v="near">Close-up</button></div><div class="hint" id="hint3"></div></div>
@@ -470,8 +490,9 @@ dialog::backdrop{background:rgba(4,8,11,.72)}
   <div id="pMix" class="panel stack panelbox">
     <div class="dial">
       <output id="rpmV" for="rpm">0 rpm</output>
-      <div><input id="rpm" type="range" min="0" max="200" step="5" value="0" aria-label="Mixing speed (rpm)">
-      <div class="zones" id="zones"><i style="left:15%;width:10%">Slow</i><i style="left:60%;width:30%">Rapid</i></div></div>
+      <div class="rpmBox"><input id="rpm" type="range" min="0" max="200" step="5" value="0" aria-label="Mixing speed (rpm)">
+      <div class="zones" id="zones"><i style="left:0;width:4%">Stop</i><i style="left:15%;width:10%">Slow</i><i style="left:60%;width:30%">Rapid</i></div>
+      <div id="cue" aria-hidden="true" hidden><i class="way"></i><i class="ring"></i><i class="stem"></i><b class="say"></b></div></div>
     </div>
     <div class="timers">
       <div id="tm1">Rapid mix<b></b></div><div id="tm2">Slow mix<b></b></div><div id="tm3">Settling<b></b></div>
@@ -4742,7 +4763,7 @@ function startTest(){
   J={T,D:optimum(T),at:G.t,ml:[0,0,0,0,0,0],ph:'dose',rapid:0,slow:0,settle:0,mixR:0,floc:0,broke:0,susp:1,guess:-1,ntu:[],shown:0,auto:false,zoom:false,
     f:Array.from({length:6},()=>Array.from({length:120},()=>({x:Math.random(),y:Math.random(),r:rnd(.6,1.4),a:rnd(0,6.3),q:Math.sqrt(Math.random()),s:Math.floor(Math.random()*10),b:Math.random()})))};
   rpm.value=0;$('rpmV').textContent='0 rpm';$('zones').style.visibility=guided()?'visible':'hidden';$('auto').hidden=mode===2||mode===1&&!G.tests.length;
-  const first=!G.tests.length;
+  const first=!G.tests.length;J.guide=guided();
   $('sStart').value=first?10:20;$('sStep').value=first?10:5;
   $('doseHint').textContent=first?'Make the first test wide. Use + and − to adjust each jar by 0.1 mL.':`The current dose is ${G.dose} mg/L. Decide whether to look closely around it or wider.`;
   advance(5);if(G.over)return report();
@@ -4766,18 +4787,30 @@ function lab(){
     read:['The lowest point is the optimum. Left is too little, right is too much.','If the bottom is flat, choose the lower dose to save chemical. In a real test, also measure pH and alkalinity, and dilute samples above 40 NTU.']}[J.ph==='guess'||J.ph==='meas'?'see':J.ph];
   $('nA').textContent=N[0];$('nB').textContent=N[1];
   if(T){$('labT').textContent=T[0];$('labS').textContent=T[1];}else mixText();
+  tips();
 }
 function mixText(){
   let a,b='';const r=+rpm.value,guide=guided();
   if(J.rapid<1){a='Rapid mix: spread the coagulant quickly';b=guide?'Raise the speed to the rapid zone (120–180 rpm) and hold it for at least 1 minute.':'';}
-  else if(J.settle===0&&J.floc<.9){a=r>75?'Now slow down to grow the floc':'Slow mix: the floc is growing';b=guide?'Stir gently in the slow zone (30–50 rpm) for at least 10 minutes.':'';}
+  else if((J.settle===0||guide)&&J.floc<.9||guide&&J.settle===0&&J.slow<10){a=r>75?'Now slow down to grow the floc':'Slow mix: the floc is growing';b=guide?'Stir gently in the slow zone (30–50 rpm) for at least 10 minutes.':'';}
   else if(r>0){a='The floc is large enough';b=guide?'Set the speed to 0 and let the floc settle.':'';}
-  else{a='Settling: the floc is sinking';b=J.settle<8?(guide?'If you hurry, floc gets into the sample. Wait about 10 minutes.':''):'If the upper water is clear, take the samples.';}
+  else{a='Settling: the floc is sinking';b=J.settle<(guide?10:8)?(guide?'If you hurry, floc gets into the sample. Wait about 10 minutes.':''):'If the upper water is clear, take the samples.';}
   if(J.broke>.12&&r>75){a='The floc is breaking';b='Too fast. Reduce the speed.';}
-  if($('labT').textContent!==a)$('labT').textContent=a;$('labS').textContent=b||'Control the mixing speed and time yourself.';
+  if($('labT').textContent!==a)$('labT').textContent=a;$('labS').textContent=b||'Control the mixing speed and time yourself.';cue();
   const set=(id,v,on)=>{$(id).className=on?'on':'';$(id).lastChild.textContent=v.toFixed(1)+' min';};
   set('tm1',J.rapid,r>=80);set('tm2',J.slow,r>0&&r<80);set('tm3',J.settle,r===0&&J.rapid>0);
-  $('sample').disabled=!(r===0&&J.rapid>0&&J.settle>=1);
+  $('sample').disabled=!(r===0&&J.rapid>0&&J.settle>=1);tips();
+}
+function tips(){                 
+  const e=$('tip8'),ph=J.ph,fillUp=$('doseGo').disabled,at=!J.guide?null:ph==='dose'?(fillUp?['fill','① Choose the first jar’s amount and the step, then press “Fill all six”']:['doseGo','② The dose for each jar is set. Press “Dose all at once”'])
+    :ph==='mix'?(!J.auto&&!$('sample').disabled&&J.settle>=10&&J.floc>=.9?['sample','⑥ The floc has settled. Press “Take samples”']:null):ph==='guess'?['doses','⑦ Press “Pick” under the jar that looks clearest']:ph==='read'?['pick','⑧ Set the dose with the slider, then press “Apply this dose”']:null;
+  const id=at&&at[0];for(const b of ['fill','doseGo','sample'])$(b).classList.toggle('aim',b===id);$('toPump').classList.toggle('aim',id==='pick');for(const b of document.querySelectorAll('.sel'))b.classList.toggle('aim',id==='doses');
+  e.hidden=!at;if(!at)return;if(e.textContent!==at[1])e.textContent=at[1];
+  const t=$(id),flow=innerWidth<=1000,up=id==='doses';e.className=flow?'flow':up?'up':'';
+  if(flow){const p=up?t.parentElement:t.closest('.panel'),k=up?t:p.firstElementChild===e?e.nextElementSibling:p.firstElementChild;if(e.nextElementSibling!==k)p.insertBefore(e,k);return;}
+  if(e.parentElement!==$('lab'))$('lab').prepend(e);
+  const a=$('lab').getBoundingClientRect(),b=t.getBoundingClientRect(),z=a.width/$('lab').offsetWidth,cx=(b.left+b.width/2-a.left)/z,w=e.offsetWidth,x=clamp(cx-w/2,0,$('lab').offsetWidth-w);
+  e.style.left=x+'px';e.style.top=(up?(b.top-a.top)/z-e.offsetHeight-14:(b.bottom-a.top)/z+12)+'px';e.style.setProperty('--tx',cx-x+'px');
 }
 function bump(b){const i=+b.dataset.k;J.ml[i]=clamp(J.ml[i]+ +b.dataset.s,0,80);snd('drip');lab();}
 let hold=0;
@@ -4787,8 +4820,20 @@ $('doses').addEventListener('click',e=>{const b=e.target.closest('[data-k]'),p=e
 $('fill').onclick=()=>{const s=+$('sStart').value,d=+$('sStep').value;J.ml=J.ml.map((_,i)=>Math.min(80,s+i*d));lab();};
 $('doseGo').onclick=()=>{snd('pour');J.ph='mix';advance(3);if(G.over)return report();lab();};
 rpm.oninput=()=>{J.auto=false;$('rpmV').textContent=rpm.value+' rpm';mixText();};
-$('auto').onclick=()=>{J.auto=true;};
+$('auto').onclick=()=>{J.auto=true;cue();};
 const flocG=r=>Math.exp(-(((r-40)/24)**2));
+function cue(){                  
+  const r=+rpm.value,g=guided(),c=$('cue'),z=$('zones').children,st=J.rapid<1?2:J.floc<.9||J.slow<10&&J.settle===0?1:0,[lo,hi]=[[0,0],[30,50],[120,180]][st],ok=r>=lo&&r<=hi;
+  const start=r===0&&J.rapid===0,on=J.ph==='mix'&&!J.auto&&(g||start),ready=st===0&&r===0&&J.settle>=10;
+  c.hidden=!on||ready;for(let i=0;i<3;i++)z[i].classList.toggle('aim',on&&g&&!ok&&i===st);if(c.hidden)return;
+  c.className=!g?'bare':ok?'ok':'';
+  const W=rpm.clientWidth,X=v=>8+(W-16)*v/200,x=X(r),to=X((lo+hi)/2),[way,ring,stem,say]=c.children;
+  ring.style.left=stem.style.left=x+'px';way.classList.toggle('left',to<x);way.style.left=(to<x?to+18:x+18)+'px';way.style.width=Math.max(0,Math.abs(to-x)-36)+'px';
+  const t=ok?[`Good. Wait while the floc settles (${Math.min(J.settle,10).toFixed(0)} / 10 min)`,`Good. Hold it while the floc grows (${J.slow.toFixed(0)} / 10 min)`,`Good. Hold it for 1 minute (${J.rapid.toFixed(1)} / 1 min)`][st]
+    :['⑤ Drag the circle all the way left to stop',r>50?'④ Drag the circle left to the Slow zone':'④ Drag the circle right to the Slow zone',r>180?'③ Drag the circle left to the Rapid zone':'③ Drag the circle right to the Rapid zone'][st];
+  if(say.textContent!==t)say.textContent=t;say.style.left=clamp(x-28,0,Math.max(0,W-say.offsetWidth))+'px';
+}
+addEventListener('resize',()=>{if(screen!=='lab'||!J)return;if(J.ph==='mix')cue();requestAnimationFrame(()=>J&&tips());});
 function mixStep(dt){          
   let r=+rpm.value;
   if(J.auto){const want=J.rapid<1.2?150:J.floc<.97?40:0;r+=clamp(want-r,-200*dt,200*dt);rpm.value=r;r=want===0&&r<6?0:+rpm.value;rpm.value=r;$('rpmV').textContent=r+' rpm';}
